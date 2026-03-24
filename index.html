@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NightPass | Campus Entry System</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --surface-dark: #1e1e1e;
+            --primary: #bb86fc;
+            --success: #03dac6;
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--surface-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 500px) {
+            .phone-container {
+                height: 800px;
+                border-radius: 20px;
+                overflow: hidden;
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c2c2c;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background-color: #2c2c2c;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 0;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-muted);
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .content-area {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Student View Styles */
+        .qr-box {
+            background-color: white;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: rgba(3, 218, 198, 0.2);
+            color: var(--success);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--primary);
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Guard View Styles */
+        .camera-view {
+            height: 250px;
+            background-color: #000;
+            border: 2px dashed #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--text-muted);
+        }
+
+        .log-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .log-item {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .log-name {
+            font-weight: bold;
+        }
+        
+        .log-time {
+            color: var(--success);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="header">
+        <h1>NightPass</h1>
+    </div>
+    
+    <div class="nav-tabs">
+        <div class="tab active" onclick="switchTab('student')">Student</div>
+        <div class="tab" onclick="switchTab('guard')">Security Guard</div>
+    </div>
+
+    <div class="content-area">
+        <div id="student-view" class="view active">
+            <h2>Welcome back!</h2>
+            
+            <div id="qr-section" style="text-align: center; display: none;">
+                <div class="status-badge">Pass Approved</div>
+                <div class="qr-box">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=StudentEntryApproved" alt="QR Code">
+                </div>
+                <p>Show this to the guard at the gate.</p>
+            </div>
+
+            <div id="request-section">
+                <h3>Request Late Entry</h3>
+                <div class="form-group">
+                    <label>Reason for delay</label>
+                    <input type="text" id="reason" placeholder="e.g., Project work at library">
+                </div>
+                <div class="form-group">
+                    <label>Expected Return Time</label>
+                    <select id="time">
+                        <option>10:30 PM</option>
+                        <option>11:00 PM</option>
+                        <option>11:30 PM</option>
+                        <option>12:00 AM</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="submitRequest()">Generate Pass</button>
+            </div>
+        </div>
+
+        <div id="guard-view" class="view">
+            <h2>Scanner Interface</h2>
+            <div class="camera-view" id="camera-box">
+                <p>Tap to Scan QR</p>
+            </div>
+            <button class="btn" style="margin-bottom: 20px; background-color: var(--success);" onclick="simulateScan()">Simulate Scan Verification</button>
+            
+            <h3>Recent Entries Log</h3>
+            <ul class="log-list" id="log-list">
+                </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        // Update Tabs
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Update Views
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(tabId + '-view').classList.add('active');
+    }
+
+    function submitRequest() {
+        const reason = document.getElementById('reason').value;
+        if(reason.trim() === '') {
+            alert('Please enter a reason for late entry.');
+            return;
+        }
+        
+        // Hide form, show QR
+        document.getElementById('request-section').style.display = 'none';
+        document.getElementById('qr-section').style.display = 'block';
+    }
+
+    function simulateScan() {
+        const logList = document.getElementById('log-list');
+        const now = new Date();
+        const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        const newLog = document.createElement('li');
+        newLog.className = 'log-item';
+        newLog.innerHTML = `
+            <span class="log-name">Student Verified</span>
+            <span class="log-time">${timeString}</span>
+        `;
+        
+        logList.prepend(newLog);
+        
+        // Visual feedback on the camera box
+        const camBox = document.getElementById('camera-box');
+        camBox.style.backgroundColor = 'rgba(3, 218, 198, 0.2)';
+        camBox.style.borderColor = '#03dac6';
+        camBox.innerHTML = '<p style="color: #03dac6; font-weight: bold;">Scan Successful!</p>';
+        
+        setTimeout(() => {
+            camBox.style.backgroundColor = '#000';
+            camBox.style.borderColor = '#555';
+            camBox.innerHTML = '<p>Ready for next scan</p>';
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
